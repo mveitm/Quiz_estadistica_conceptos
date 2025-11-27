@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Estadística y Probabilidad (8vo Básico)</title>
+    <style>
+        /* CSS para estilizar el quiz */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #quiz-container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .question-box {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        .question-box h2 {
+            font-size: 1.1em;
+            color: #34495e;
+            margin-bottom: 15px;
+        }
+
+        .options label {
+            display: block;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .options label:hover {
+            background-color: #dce1e3;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        #submit-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #submit-btn:hover {
+            background-color: #2980b9;
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #e8f6f3;
+            border: 1px solid #a2d9ce;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: none; /* Inicialmente oculto */
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>📝 Quiz: Estadística y Probabilidad (8vo Básico)</h1>
+    <form id="quiz-form">
+        </form>
+    
+    <button id="submit-btn">Terminar y Ver Puntuación</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    // Preguntas, conceptos y respuestas para 8vo Básico
+    const questions = [
+        {
+            question: "¿Cuál es el concepto que se define como el 'conjunto completo de todos los elementos' que se quieren estudiar?",
+            options: ["Muestra", "Media", "Población", "Frecuencia Absoluta"],
+            answer: "Población",
+            concept: "Población"
+        },
+        {
+            question: "Al lanzar un dado de 6 caras, ¿cuál es la probabilidad de obtener un número menor que 7?",
+            options: ["1/6", "0", "1/2", "1"],
+            answer: "1",
+            concept: "Suceso Seguro (Probabilidad)"
+        },
+        {
+            question: "¿Qué tipo de variable es 'el número de hermanos' de un alumno?",
+            options: ["Cualitativa", "Cuantitativa Continua", "Cuantitativa Discreta", "Frecuencia Relativa"],
+            answer: "Cuantitativa Discreta",
+            concept: "Variable Cuantitativa Discreta"
+        },
+        {
+            question: "En la Regla de Laplace, si en una tómbola hay 5 bolitas rojas, 3 azules y 2 verdes (10 en total), ¿cuál es la probabilidad de sacar una bolita verde?",
+            options: ["5/10", "3/10", "2/10", "1"],
+            answer: "2/10",
+            concept: "Regla de Laplace"
+        },
+        {
+            question: "¿Cuál de las siguientes Medidas de Tendencia Central representa el 'valor que más se repite' en un conjunto de datos?",
+            options: ["Media Aritmética", "Mediana", "Moda", "Frecuencia Acumulada"],
+            answer: "Moda",
+            concept: "Moda"
+        }
+    ];
+
+    const quizForm = document.getElementById('quiz-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const resultDiv = document.getElementById('result');
+
+    // Función para renderizar las preguntas en el HTML
+    function renderQuestions() {
+        questions.forEach((q, index) => {
+            const qBox = document.createElement('div');
+            qBox.classList.add('question-box');
+            
+            const qTitle = document.createElement('h2');
+            qTitle.textContent = `${index + 1}. ${q.question}`;
+            qBox.appendChild(qTitle);
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.classList.add('options');
+            
+            q.options.forEach(option => {
+                const label = document.createElement('label');
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = `question${index}`;
+                input.value = option;
+                
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(option));
+                optionsDiv.appendChild(label);
+            });
+            
+            qBox.appendChild(optionsDiv);
+            quizForm.appendChild(qBox);
+        });
+    }
+
+    // Función para calcular la puntuación
+    function calculateScore(event) {
+        event.preventDefault(); // Evita que el formulario se envíe de la forma tradicional
+        
+        let score = 0;
+        const totalQuestions = questions.length;
+
+        questions.forEach((q, index) => {
+            const selector = `input[name="question${index}"]:checked`;
+            const selectedAnswer = document.querySelector(selector);
+            
+            // Verifica si el usuario seleccionó una respuesta
+            if (selectedAnswer) {
+                const userAnswer = selectedAnswer.value;
+                if (userAnswer === q.answer) {
+                    score++;
+                    // Opcional: Marcar la respuesta correcta (verde)
+                    selectedAnswer.parentElement.style.backgroundColor = '#d4edda'; 
+                } else {
+                    // Opcional: Marcar la respuesta incorrecta (rojo)
+                    selectedAnswer.parentElement.style.backgroundColor = '#f8d7da';
+                }
+            }
+            
+            // Opcional: Mostrar la respuesta correcta si fue incorrecta
+            q.options.forEach(option => {
+                if (option === q.answer) {
+                    const correctLabel = document.querySelector(`input[name="question${index}"][value="${option}"]`).parentElement;
+                    if (correctLabel.style.backgroundColor !== '#d4edda') { // Evitar sobreescribir el verde si ya es correcto
+                         // correctLabel.style.border = '2px solid #155724'; // Alternativa para resaltar
+                    }
+                }
+            });
+        });
+
+        // Mostrar el resultado
+        resultDiv.textContent = `¡Terminaste! Tu puntuación es: ${score} de ${totalQuestions}.`;
+        resultDiv.style.display = 'block';
+        
+        // Deshabilitar el botón después de la revisión
+        submitBtn.disabled = true; 
+        submitBtn.textContent = 'Revisión Finalizada';
+    }
+
+    // Inicializar el quiz
+    renderQuestions();
+    submitBtn.addEventListener('click', calculateScore);
+</script>
+
+</body>
+</html>
