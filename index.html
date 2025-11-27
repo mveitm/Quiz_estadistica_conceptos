@@ -3,225 +3,348 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz de Estadística y Probabilidad (8vo Básico)</title>
+    <title>Quiz de Conceptos: Estadística y Probabilidad</title>
     <style>
-        /* CSS para estilizar el quiz */
+        /* --- ESTILOS VISUALES (CSS) --- */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
         body {
-            font-family: 'Arial', sans-serif;
-            background-color: #f4f7f6;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Fondo degradado colorido */
             color: #333;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            min-height: 100vh;
-            padding: 20px;
         }
 
-        #quiz-container {
-            background: #ffffff;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            max-width: 600px;
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
             width: 100%;
+            max-width: 700px;
+            padding: 40px;
+            margin-top: 20px;
         }
 
         h1 {
-            color: #2c3e50;
+            color: #4a00e0;
             text-align: center;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        p.intro {
+            text-align: center;
+            color: #666;
             margin-bottom: 30px;
         }
 
-        .question-box {
+        .question-card {
+            background-color: #f8f9fa;
+            border-left: 5px solid #8e2de2;
+            padding: 20px;
             margin-bottom: 25px;
-            padding: 15px;
-            border: 1px solid #ddd;
             border-radius: 8px;
-            background-color: #f9f9f9;
+            transition: transform 0.2s;
         }
 
-        .question-box h2 {
-            font-size: 1.1em;
-            color: #34495e;
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 600;
             margin-bottom: 15px;
+            color: #2d3436;
         }
 
-        .options label {
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Dos columnas */
+            gap: 10px;
+        }
+
+        @media (max-width: 500px) {
+            .options-grid { grid-template-columns: 1fr; } /* Una columna en celulares */
+        }
+
+        .option-label {
             display: block;
-            margin: 10px 0;
-            padding: 10px;
-            background-color: #ecf0f1;
-            border-radius: 5px;
+            background-color: white;
+            border: 2px solid #e0e0e0;
+            padding: 12px;
+            border-radius: 10px;
             cursor: pointer;
-            transition: background-color 0.3s;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
         }
 
-        .options label:hover {
-            background-color: #dce1e3;
+        .option-label:hover {
+            border-color: #8e2de2;
+            background-color: #f3e5f5;
         }
 
-        .options input[type="radio"] {
-            margin-right: 10px;
+        input[type="radio"] {
+            display: none; /* Ocultar el círculo radio original */
+        }
+
+        /* Estilo cuando una opción está seleccionada antes de enviar */
+        input[type="radio"]:checked + .option-label {
+            background-color: #8e2de2;
+            color: white;
+            border-color: #8e2de2;
+            font-weight: bold;
         }
 
         #submit-btn {
-            display: block;
-            width: 100%;
-            padding: 12px;
-            background-color: #3498db;
+            background: linear-gradient(to right, #8e2de2, #4a00e0);
             color: white;
             border: none;
-            border-radius: 5px;
-            font-size: 1.1em;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
             cursor: pointer;
-            transition: background-color 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(74, 0, 224, 0.4);
+            transition: transform 0.2s;
         }
 
         #submit-btn:hover {
-            background-color: #2980b9;
+            transform: scale(1.02);
         }
 
-        #result {
-            margin-top: 30px;
-            padding: 20px;
-            border-radius: 8px;
-            background-color: #e8f6f3;
-            border: 1px solid #a2d9ce;
-            text-align: center;
-            font-size: 1.2em;
-            font-weight: bold;
-            display: none; /* Inicialmente oculto */
+        #submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
         }
+
+        #result-area {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 20px;
+            border-radius: 15px;
+            display: none;
+        }
+
+        /* Clases para feedback visual */
+        .correct-answer {
+            background-color: #00b894 !important; /* Verde */
+            color: white !important;
+            border-color: #00b894 !important;
+        }
+        
+        .wrong-answer {
+            background-color: #ff7675 !important; /* Rojo */
+            color: white !important;
+            border-color: #ff7675 !important;
+        }
+
     </style>
 </head>
 <body>
 
-<div id="quiz-container">
-    <h1>📝 Quiz: Estadística y Probabilidad (8vo Básico)</h1>
+<div class="quiz-container">
+    <h1>🧠 Desafío de Conceptos</h1>
+    <p class="intro">Demuestra que dominas las definiciones de Estadística y Probabilidad (8vo Básico)</p>
+    
     <form id="quiz-form">
         </form>
-    
-    <button id="submit-btn">Terminar y Ver Puntuación</button>
 
-    <div id="result"></div>
+    <button id="submit-btn" onclick="calculateScore()">¡Verificar Mis Respuestas!</button>
+
+    <div id="result-area"></div>
 </div>
 
 <script>
-    // Preguntas, conceptos y respuestas para 8vo Básico
+    /* --- LÓGICA DEL QUIZ (JS) --- */
+
+    // 10 Preguntas basadas estrictamente en tus definiciones anteriores
     const questions = [
         {
-            question: "¿Cuál es el concepto que se define como el 'conjunto completo de todos los elementos' que se quieren estudiar?",
-            options: ["Muestra", "Media", "Población", "Frecuencia Absoluta"],
-            answer: "Población",
-            concept: "Población"
+            id: 1,
+            text: "¿Qué concepto se define como el 'conjunto completo' de todos los elementos que se quieren estudiar?",
+            options: ["Muestra", "Población", "Variable", "Espacio Muestral"],
+            correct: "Población"
         },
         {
-            question: "Al lanzar un dado de 6 caras, ¿cuál es la probabilidad de obtener un número menor que 7?",
-            options: ["1/6", "0", "1/2", "1"],
-            answer: "1",
-            concept: "Suceso Seguro (Probabilidad)"
+            id: 2,
+            text: "Es una parte o subconjunto representativo de la población:",
+            options: ["Suceso", "Muestra", "Frecuencia", "Dato"],
+            correct: "Muestra"
         },
         {
-            question: "¿Qué tipo de variable es 'el número de hermanos' de un alumno?",
-            options: ["Cualitativa", "Cuantitativa Continua", "Cuantitativa Discreta", "Frecuencia Relativa"],
-            answer: "Cuantitativa Discreta",
-            concept: "Variable Cuantitativa Discreta"
+            id: 3,
+            text: "¿Qué tipo de variable describe una cualidad o atributo y NO se mide con números?",
+            options: ["Cuantitativa Discreta", "Frecuencia Relativa", "Variable Cualitativa", "Cuantitativa Continua"],
+            correct: "Variable Cualitativa"
         },
         {
-            question: "En la Regla de Laplace, si en una tómbola hay 5 bolitas rojas, 3 azules y 2 verdes (10 en total), ¿cuál es la probabilidad de sacar una bolita verde?",
-            options: ["5/10", "3/10", "2/10", "1"],
-            answer: "2/10",
-            concept: "Regla de Laplace"
+            id: 4,
+            text: "Es el número de veces que se repite un dato en el estudio:",
+            options: ["Frecuencia Absoluta", "Frecuencia Relativa", "Moda", "Frecuencia Acumulada"],
+            correct: "Frecuencia Absoluta"
         },
         {
-            question: "¿Cuál de las siguientes Medidas de Tendencia Central representa el 'valor que más se repite' en un conjunto de datos?",
-            options: ["Media Aritmética", "Mediana", "Moda", "Frecuencia Acumulada"],
-            answer: "Moda",
-            concept: "Moda"
+            id: 5,
+            text: "Es cualquier acción cuyo resultado NO se puede predecir con certeza antes de realizarlo:",
+            options: ["Espacio Muestral", "Experimento Aleatorio", "Suceso Seguro", "Variable"],
+            correct: "Experimento Aleatorio"
+        },
+        {
+            id: 6,
+            text: "¿Cómo llamamos al conjunto de TODOS los resultados posibles de un experimento?",
+            options: ["Población", "Evento", "Espacio Muestral", "Muestra"],
+            correct: "Espacio Muestral"
+        },
+        {
+            id: 7,
+            text: "Es un suceso que tiene probabilidad 1 (100%), es decir, SIEMPRE va a ocurrir:",
+            options: ["Suceso Imposible", "Suceso Elemental", "Suceso Seguro", "Suceso Aleatorio"],
+            correct: "Suceso Seguro"
+        },
+        {
+            id: 8,
+            text: "Medida de tendencia central que corresponde al 'dato que más se repite':",
+            options: ["Media", "Mediana", "Moda", "Rango"],
+            correct: "Moda"
+        },
+        {
+            id: 9,
+            text: "Es el valor central de un conjunto de datos cuando estos se han ordenado de menor a mayor:",
+            options: ["Promedio", "Moda", "Mediana", "Frecuencia"],
+            correct: "Mediana"
+        },
+        {
+            id: 10,
+            text: "Tipo de variable que toma valores numéricos enteros (se puede contar, como el número de hermanos):",
+            options: ["Cualitativa", "Cuantitativa Continua", "Cuantitativa Discreta", "Suceso Elemental"],
+            correct: "Cuantitativa Discreta"
         }
     ];
 
     const quizForm = document.getElementById('quiz-form');
+    const resultArea = document.getElementById('result-area');
     const submitBtn = document.getElementById('submit-btn');
-    const resultDiv = document.getElementById('result');
 
-    // Función para renderizar las preguntas en el HTML
-    function renderQuestions() {
+    // Función para dibujar las preguntas en la pantalla
+    function renderQuiz() {
         questions.forEach((q, index) => {
-            const qBox = document.createElement('div');
-            qBox.classList.add('question-box');
-            
-            const qTitle = document.createElement('h2');
-            qTitle.textContent = `${index + 1}. ${q.question}`;
-            qBox.appendChild(qTitle);
-            
-            const optionsDiv = document.createElement('div');
-            optionsDiv.classList.add('options');
-            
-            q.options.forEach(option => {
-                const label = document.createElement('label');
+            const card = document.createElement('div');
+            card.className = 'question-card';
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.innerText = `${index + 1}. ${q.text}`;
+            card.appendChild(title);
+
+            const optionsGrid = document.createElement('div');
+            optionsGrid.className = 'options-grid';
+
+            q.options.forEach(opt => {
+                const uniqueId = `q${q.id}_opt${opt.replace(/\s/g, '')}`;
+                
                 const input = document.createElement('input');
                 input.type = 'radio';
-                input.name = `question${index}`;
-                input.value = option;
-                
-                label.appendChild(input);
-                label.appendChild(document.createTextNode(option));
-                optionsDiv.appendChild(label);
+                input.name = `question_${q.id}`;
+                input.id = uniqueId;
+                input.value = opt;
+
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                label.htmlFor = uniqueId;
+                label.innerText = opt;
+
+                // Envolver input y label para que funcione el estilo
+                optionsGrid.appendChild(input);
+                optionsGrid.appendChild(label);
             });
-            
-            qBox.appendChild(optionsDiv);
-            quizForm.appendChild(qBox);
+
+            card.appendChild(optionsGrid);
+            quizForm.appendChild(card);
         });
     }
 
-    // Función para calcular la puntuación
-    function calculateScore(event) {
-        event.preventDefault(); // Evita que el formulario se envíe de la forma tradicional
-        
+    // Función para calificar
+    function calculateScore() {
         let score = 0;
-        const totalQuestions = questions.length;
+        let allAnswered = true;
 
-        questions.forEach((q, index) => {
-            const selector = `input[name="question${index}"]:checked`;
-            const selectedAnswer = document.querySelector(selector);
+        // Validar si respondieron todo (opcional, pero recomendado)
+        // Aquí simplemente calcularemos lo que haya
+        
+        questions.forEach(q => {
+            const selected = document.querySelector(`input[name="question_${q.id}"]:checked`);
             
-            // Verifica si el usuario seleccionó una respuesta
-            if (selectedAnswer) {
-                const userAnswer = selectedAnswer.value;
-                if (userAnswer === q.answer) {
+            // Deshabilitar todos los inputs para que no cambien respuesta
+            const allOptions = document.querySelectorAll(`input[name="question_${q.id}"]`);
+            allOptions.forEach(input => input.disabled = true);
+
+            if (selected) {
+                const label = document.querySelector(`label[for="${selected.id}"]`);
+                if (selected.value === q.correct) {
                     score++;
-                    // Opcional: Marcar la respuesta correcta (verde)
-                    selectedAnswer.parentElement.style.backgroundColor = '#d4edda'; 
+                    label.classList.add('correct-answer');
+                    label.innerText += " ✅";
                 } else {
-                    // Opcional: Marcar la respuesta incorrecta (rojo)
-                    selectedAnswer.parentElement.style.backgroundColor = '#f8d7da';
+                    label.classList.add('wrong-answer');
+                    label.innerText += " ❌";
+                    // Mostrar cuál era la correcta
+                    highlightCorrect(q);
                 }
+            } else {
+                highlightCorrect(q);
             }
-            
-            // Opcional: Mostrar la respuesta correcta si fue incorrecta
-            q.options.forEach(option => {
-                if (option === q.answer) {
-                    const correctLabel = document.querySelector(`input[name="question${index}"][value="${option}"]`).parentElement;
-                    if (correctLabel.style.backgroundColor !== '#d4edda') { // Evitar sobreescribir el verde si ya es correcto
-                         // correctLabel.style.border = '2px solid #155724'; // Alternativa para resaltar
-                    }
-                }
-            });
         });
 
-        // Mostrar el resultado
-        resultDiv.textContent = `¡Terminaste! Tu puntuación es: ${score} de ${totalQuestions}.`;
-        resultDiv.style.display = 'block';
+        // Mostrar resultado
+        resultArea.style.display = 'block';
+        const percentage = (score / questions.length) * 100;
         
-        // Deshabilitar el botón después de la revisión
-        submitBtn.disabled = true; 
-        submitBtn.textContent = 'Revisión Finalizada';
+        if (percentage === 100) {
+            resultArea.style.background = "#d4edda";
+            resultArea.style.color = "#155724";
+            resultArea.innerHTML = `🌟 ¡Puntaje Perfecto! <br> ${score} de ${questions.length} correctas.`;
+        } else if (percentage >= 60) {
+            resultArea.style.background = "#fff3cd";
+            resultArea.style.color = "#856404";
+            resultArea.innerHTML = `👍 ¡Bien hecho! <br> ${score} de ${questions.length} correctas.`;
+        } else {
+            resultArea.style.background = "#f8d7da";
+            resultArea.style.color = "#721c24";
+            resultArea.innerHTML = `📚 A repasar un poco más. <br> ${score} de ${questions.length} correctas.`;
+        }
+
+        submitBtn.style.display = 'none'; // Ocultar botón
     }
 
-    // Inicializar el quiz
-    renderQuestions();
-    submitBtn.addEventListener('click', calculateScore);
+    // Ayuda visual para marcar la correcta si se equivocaron
+    function highlightCorrect(question) {
+        const correctOpt = Array.from(document.querySelectorAll(`input[name="question_${question.id}"]`))
+            .find(opt => opt.value === question.correct);
+        
+        if (correctOpt) {
+            const correctLabel = document.querySelector(`label[for="${correctOpt.id}"]`);
+            correctLabel.style.border = "2px solid #00b894";
+            correctLabel.style.color = "#00b894";
+            correctLabel.innerText += " (Correcta)";
+        }
+    }
+
+    // Iniciar
+    renderQuiz();
+
 </script>
 
 </body>
